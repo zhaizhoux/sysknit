@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build and upload assets for"
+        required: true
+        default: "v0.2.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.22"
+
+      - name: Verify tests
+        run: go test -count=1 ./...
+
+      - name: Cross-compile release archives & checksums
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          mkdir -p dist
+          for pair in "darwin arm64" "darwin amd64" "linux arm64" "linux amd64"; do
+            set -- $pair
+            OS=$1; ARCH=$2
+            STAGE="$(mktemp -d)"
+            CGO_ENABLED=0 GOOS=$OS GOARCH=$ARCH go build -trimpath -ldflags="-s -w -X main.version=${VER}" -o "$STAGE/sysknit" ./cmd/sysknit
+            cp LICENSE README.md "$STAGE/"
+            tar -czf "dist/sysknit_${TAG}_${OS}_${ARCH}.tar.gz" -C "$STAGE" sysknit LICENSE README.md
+            rm -rf "$STAGE"
+          done
+          STAGE="$(mktemp -d)"
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.version=${VER}" -o "$STAGE/sysknit.exe" ./cmd/sysknit
+          cp LICENSE README.md "$STAGE/"
+          (cd "$STAGE" && zip -q "$GITHUB_WORKSPACE/dist/sysknit_${TAG}_windows_amd64.zip" sysknit.exe LICENSE README.md)
+          rm -rf "$STAGE"
+          (cd dist && sha256sum sysknit_${TAG}_* > checksums.txt)
+          cat dist/checksums.txt
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "$TAG" --generate-notes
+          fi

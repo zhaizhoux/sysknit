@@ -1,0 +1,20 @@
+{
+  "name": "sysknit",
+  "owner": {
+    "name": "zhaizhoux",
+    "url": "https://github.com/zhaizhoux"
+  },
+  "metadata": {
+    "description": "Zero-dependency system prompt contradiction, instruction-hierarchy, and XML trust-boundary linter (SY001-SY008).",
+    "version": "0.2.0"
+  },
+  "plugins": [
+    {
+      "name": "sysknit",
+      "source": "./",
+      "description": "Pinpoint conflicting system prompt line pairs, unfenced RAG variables, weak security modals, and emit SARIF 2.1.0 or 100/100 hardened XML templates.",
+      "version": "0.2.0",
+      "category": "security"
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import (
 	"github.com/zhaizhoux/sysknit/internal/sys"
 )
 
-const version = "0.1.0"
+var version = "0.2.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))

@@ -6,7 +6,7 @@ trap 'rm -rf "$TMPDIR_SMOKE"' EXIT
 
 go build -o "$TMPDIR_SMOKE/sysknit" ./cmd/sysknit
 
-"$TMPDIR_SMOKE/sysknit" version | grep -q "sysknit 0.1.0"
+"$TMPDIR_SMOKE/sysknit" version | grep -q "sysknit 0.2.0"
 "$TMPDIR_SMOKE/sysknit" demo > "$TMPDIR_SMOKE/demo.txt"
 grep -q "SY001" "$TMPDIR_SMOKE/demo.txt"
 grep -q "100/100 (Grade A)" "$TMPDIR_SMOKE/demo.txt"

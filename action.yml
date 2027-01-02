@@ -1,0 +1,72 @@
+name: "sysknit — System Prompt Contradiction & SARIF CI Gate"
+description: "Lint LLM system prompts for contradictions, unfenced RAG variables, weak security modals, and emit SARIF 2.1.0 (SY001-SY008)."
+author: "zhaizhoux"
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  target:
+    description: "Path to prompt file or directory (used when mode=scan)"
+    required: false
+    default: "./prompts"
+  fail-on:
+    description: "Fail threshold: high (default), medium, low, or none"
+    required: false
+    default: "high"
+  format:
+    description: "Output format: table, json, md, or sarif"
+    required: false
+    default: "md"
+  mode:
+    description: "Execution mode: 'scan' (default) or 'demo'"
+    required: false
+    default: "scan"
+  version:
+    description: "sysknit release tag to download (e.g. v0.2.0)"
+    required: false
+    default: "v0.2.0"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Download, verify SHA-256, and run sysknit
+      shell: bash
+      env:
+        SK_VERSION: ${{ inputs.version }}
+        SK_TARGET: ${{ inputs.target }}
+        SK_FAIL_ON: ${{ inputs.fail-on }}
+        SK_FORMAT: ${{ inputs.format }}
+        SK_MODE: ${{ inputs.mode }}
+      run: |
+        set -euo pipefail
+        OS="linux"
+        case "${RUNNER_OS:-Linux}" in
+          macOS) OS="darwin" ;;
+          Linux) OS="linux" ;;
+          *) echo "::error::Unsupported runner OS: ${RUNNER_OS}"; exit 1 ;;
+        esac
+        ARCH="amd64"
+        case "${RUNNER_ARCH:-X64}" in
+          ARM64) ARCH="arm64" ;;
+          X64) ARCH="amd64" ;;
+          *) echo "::error::Unsupported runner ARCH: ${RUNNER_ARCH}"; exit 1 ;;
+        esac
+
+        TMPDIR="$(mktemp -d)"
+        trap 'rm -rf "$TMPDIR"' EXIT
+        ASSET="sysknit_${SK_VERSION}_${OS}_${ARCH}.tar.gz"
+        BASE="https://github.com/zhaizhoux/sysknit/releases/download/${SK_VERSION}"
+
+        curl -fsSL "${BASE}/${ASSET}" -o "${TMPDIR}/${ASSET}"
+        curl -fsSL "${BASE}/checksums.txt" -o "${TMPDIR}/checksums.txt"
+        (cd "$TMPDIR" && grep " ${ASSET}\$" checksums.txt | sha256sum -c -)
+        tar -xzf "${TMPDIR}/${ASSET}" -C "$TMPDIR" sysknit
+        chmod +x "${TMPDIR}/sysknit"
+
+        if [ "$SK_MODE" = "demo" ]; then
+          "${TMPDIR}/sysknit" demo
+          echo "### sysknit Action Demo: PASS" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        "${TMPDIR}/sysknit" scan "$SK_TARGET" --fail-on "$SK_FAIL_ON" --format "$SK_FORMAT"

@@ -2,9 +2,17 @@
 
 **Zero-dependency system prompt contradiction, instruction-hierarchy, and trust-boundary linter (`SY001`–`SY008`) — with SARIF 2.1.0 output and XML-fenced prompt scaffolding.**
 
+[![CI](https://github.com/zhaizhoux/sysknit/actions/workflows/ci.yml/badge.svg)](https://github.com/zhaizhoux/sysknit/actions/workflows/ci.yml)
+[![Live Playground](https://img.shields.io/badge/Live_Playground-Try_in_Browser-8b5cf6?logo=googlechrome&logoColor=white)](https://zhaizhoux.github.io/sysknit/)
+[![Homebrew](https://img.shields.io/badge/Homebrew-zhaizhoux%2Ftap-FBB040?logo=homebrew&logoColor=white)](https://github.com/zhaizhoux/homebrew-tap)
 [![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go)](https://go.dev/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> **[Try the Live Interactive Playground (Zero-CDN, 100% Client-Side) &rarr;](https://zhaizhoux.github.io/sysknit/)** — paste any system prompt to pinpoint exact conflicting line pairs (`1<->7`, `3<->10`) or generate a `100/100 (Grade A)` XML-fenced prompt template.
+> 中文文档：[README_CN.md](README_CN.md)
+
+![sysknit terminal preview](assets/demo.svg)
 
 ---
 
@@ -27,12 +35,22 @@ Production system prompts accumulate months of ad-hoc patches until rules silent
 | `SY007` | `MEDIUM` | Duplicate / near-duplicate directives (Jaccard >= 72%) burning system-prompt tokens on every request |
 | `SY008` | `LOW` | Missing uncertainty/abstention fallback directive (invites hallucination on out-of-scope queries) |
 
+## Installation
+
+```bash
+# Homebrew (macOS & Linux)
+brew install zhaizhoux/tap/sysknit
+
+# Go 1.22+
+go install github.com/zhaizhoux/sysknit/cmd/sysknit@latest
+
+# Prebuilt binaries (macOS / Linux / Windows) with SHA-256 checksums
+# https://github.com/zhaizhoux/sysknit/releases
+```
+
 ## Quick Start
 
 ```bash
-# Install with Go 1.22+
-go install github.com/zhaizhoux/sysknit/cmd/sysknit@latest
-
 # Run offline side-by-side demo (drifted legacy prompt vs hardened template)
 sysknit demo
 
@@ -42,6 +60,22 @@ sysknit scan ./prompts --fail-on high --format sarif > sysknit.sarif
 # Generate a hardened 100/100 Grade A XML-fenced prompt (rag | json-api | agent)
 sysknit init --profile rag --out prompts/rag-system.prompt
 ```
+
+## GitHub Action
+
+Gate system prompt PRs and upload SARIF 2.1.0 findings with SHA-256 verified release binaries:
+
+```yaml
+- uses: zhaizhoux/sysknit@v0.2.0
+  with:
+    target: ./prompts
+    fail-on: high
+    format: md
+```
+
+## Claude Code &amp; Codex Plugin / Skill
+
+`sysknit` ships with native `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`, and `skills/sysknit/SKILL.md` so coding agents automatically lint system prompts and enforce XML trust boundaries before merging.
 
 ## Real Captured Output (`sysknit demo`)
 

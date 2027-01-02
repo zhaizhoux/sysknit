@@ -1,0 +1,14 @@
+{
+  "name": "sysknit",
+  "version": "0.2.0",
+  "description": "Zero-dependency system prompt contradiction, instruction-hierarchy, and XML trust-boundary linter (SY001-SY008) with SARIF 2.1.0 output and hardened template scaffolding.",
+  "author": {
+    "name": "zhaizhoux",
+    "url": "https://github.com/zhaizhoux"
+  },
+  "repository": "https://github.com/zhaizhoux/sysknit",
+  "homepage": "https://zhaizhoux.github.io/sysknit/",
+  "license": "MIT",
+  "keywords": ["system-prompt", "prompt-engineering", "prompt-injection", "sarif", "llm-security", "linter", "rag", "ai-agents"],
+  "skills": ["./skills"]
+}
